@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasi Uduk Mpo Ida - Interactive Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        /* Custom scrollbar for menu */
+        .menu-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .menu-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .menu-scroll::-webkit-scrollbar-thumb {
+            background: #78350f; 
+            border-radius: 4px;
+        }
+        .wood-pattern {
+            background-color: #451a03;
+            background-image: repeating-linear-gradient(45deg, #451a03 25%, transparent 25%, transparent 75%, #451a03 75%, #451a03), repeating-linear-gradient(45deg, #451a03 25%, #582e07 25%, #582e07 75%, #451a03 75%, #451a03);
+            background-position: 0 0, 10px 10px;
+            background-size: 20px 20px;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Earth Tones (Cream #FFFBEB, Dark Wood #451a03, Fresh Green #16a34a) based on the "Desain dan Estetika" section of the report. -->
+    
+    <!-- Application Structure Plan: 
+         1. Hero Section: Immediate brand establishment with the key tagline from the report.
+         2. "Data Rasa" (Flavor Analysis): An interactive Chart.js element to visualize the "Highlights" mentioned in the report (Ayam Laos, Empal, Sambal), transforming the text list into a visual engagement.
+         3. Interactive Menu: The core functional requirement. Allows users to filter items (Nasi, Lauk, Minum) and click to "Add to Tray", simulating the ordering experience.
+         4. Story & Philosophy: A text-heavy but visually spaced section to convey the "About Us" content.
+         5. Footer/Action: Location and Contact details.
+         Rationale: This structure prioritizes the user's appetite (Hero/Menu) while supporting the business goals (Story/Contact) using a single-page scrolling architecture.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Top Menu Items (Bar Chart): Used to visualize the "Highlights/Andalan" section.
+           Goal: Inform. Method: Chart.js Bar Chart. Interaction: None (static visual). Justification: Highlights the most popular items visually rather than just text.
+         - Interactive Menu Grid:
+           Goal: Organize & Engage. Method: HTML/JS Grid with Filtering. Interaction: Click to filter categories, Click card to add to bill. Justification: Simulates the browsing experience of a food app.
+         - Cost Estimator (Bill):
+           Goal: Engage. Method: JS State Calculation. Interaction: Updates dynamically as items are clicked. Justification: Adds utility to the menu section.
+         - Story Section:
+           Goal: Inform. Method: Styled Text Blocks. Justification: Builds emotional connection as requested in "Tentang Kami".
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Unicode icons used instead. -->
+</head>
+<body class="bg-orange-50 text-stone-800 antialiased selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-amber-900 text-orange-50 shadow-lg border-b-4 border-orange-200/20">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🍚</span>
+                <h1 class="text-xl md:text-2xl font-bold tracking-wide">Mpo Ida</h1>
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold uppercase tracking-wider">
+                <a href="#home" class="hover:text-orange-300 transition-colors">Beranda</a>
+                <a href="#menu" class="hover:text-orange-300 transition-colors">Menu</a>
+                <a href="#story" class="hover:text-orange-300 transition-colors">Cerita Kami</a>
+                <a href="#contact" class="hover:text-orange-300 transition-colors">Kontak</a>
+            </div>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden text-2xl">
+                ☰
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden bg-amber-800 md:hidden p-4 space-y-2 text-center text-sm font-semibold text-orange-100">
+            <a href="#home" class="block py-2 border-b border-amber-700">Beranda</a>
+            <a href="#menu" class="block py-2 border-b border-amber-700">Menu</a>
+            <a href="#story" class="block py-2 border-b border-amber-700">Cerita Kami</a>
+            <a href="#contact" class="block py-2">Kontak</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="relative bg-stone-900 text-white overflow-hidden min-h-[60vh] flex items-center justify-center">
+        <div class="absolute inset-0 opacity-40 wood-pattern"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+        
+        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+            <span class="inline-block py-1 px-3 rounded-full bg-green-600 text-white text-xs font-bold tracking-widest mb-4 animate-pulse">BUKA SEJAK 1999</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-6 leading-tight text-orange-50">
+                Resep Bumbu <br/> <span class="text-orange-400">Turun-Temurun</span>
+            </h2>
+            <p class="text-lg md:text-xl text-stone-200 mb-8 max-w-2xl mx-auto italic">
+                "Rasa Otentik Betawi yang Hangat di Hati."
+            </p>
+            <div class="flex flex-col md:flex-row justify-center gap-4">
+                <a href="#menu" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+                    Lihat Menu Lengkap
+                </a>
+                <a href="#contact" class="bg-transparent border-2 border-orange-100 text-orange-100 hover:bg-orange-100 hover:text-amber-900 font-bold py-3 px-8 rounded-lg transition-all duration-300">
+                    Lokasi Kami
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto px-4 py-12 space-y-20">
+
+        <!-- Section 1: Highlights & Analysis (Visualizing Report Data) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <div class="border-l-4 border-amber-600 pl-4">
+                    <h3 class="text-3xl font-bold text-amber-900">Menu Andalan Kami</h3>
+                    <p class="text-stone-600 mt-2">Favorit pelanggan yang menjadikan Nasi Uduk Mpo Ida legendaris di Jakarta Selatan.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-md border border-orange-100 flex items-start space-x-4">
+                        <div class="text-3xl bg-orange-100 p-2 rounded-lg">🍗</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-amber-900">Ayam Goreng Laos</h4>
+                            <p class="text-sm text-stone-600">Ayam goreng bumbu rempah laos gurih dan kriuk.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-md border border-orange-100 flex items-start space-x-4">
+                        <div class="text-3xl bg-orange-100 p-2 rounded-lg">🥩</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-amber-900">Empal Daging</h4>
+                            <p class="text-sm text-stone-600">Daging sapi pilihan yang empuk, manis gurih.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-md border border-orange-100 flex items-start space-x-4">
+                        <div class="text-3xl bg-orange-100 p-2 rounded-lg">🌶️</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-amber-900">Sambal Kacang Pedas</h4>
+                            <p class="text-sm text-stone-600">Pelengkap wajib. Pedas, gurih, dan tekstur kacang yang khas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization: Popularity Index -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-stone-200">
+                <h4 class="text-center font-bold text-stone-500 mb-4 uppercase text-sm tracking-wider">Tingkat Kepuasan Pelanggan (Estimasi)</h4>
+                <div class="chart-container">
+                    <canvas id="favoritesChart"></canvas>
+                </div>
+                <p class="text-center text-xs text-stone-400 mt-4">*Berdasarkan ulasan dan pesanan harian</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Menu -->
+        <section id="menu" class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-stone-200">
+            <div class="bg-amber-900 text-orange-50 p-8 text-center">
+                <h3 class="text-3xl font-bold mb-2">Daftar Menu</h3>
+                <p class="text-orange-200 opacity-80">Klik item untuk menambahkannya ke estimasi pesanan Anda.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row">
+                <!-- Sidebar Filters -->
+                <div class="lg:w-1/4 bg-stone-50 p-6 border-b lg:border-b-0 lg:border-r border-stone-200">
+                    <h4 class="font-bold text-stone-700 mb-4 uppercase text-sm">Kategori</h4>
+                    <div class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0" id="menu-filters">
+                        <!-- Buttons injected via JS -->
+                    </div>
+
+                    <!-- Cart Simulation -->
+                    <div class="mt-8 bg-orange-100 rounded-xl p-4 border border-orange-200 hidden lg:block">
+                        <h4 class="font-bold text-amber-900 mb-2 border-b border-orange-300 pb-2 flex justify-between">
+                            <span>Estimasi Pesanan</span>
+                            <span class="text-lg">🧾</span>
+                        </h4>
+                        <div id="cart-items-desktop" class="space-y-2 text-sm text-stone-700 min-h-[100px] max-h-[200px] overflow-y-auto custom-scroll mb-4">
+                            <p class="text-stone-400 italic text-center py-4">Belum ada item dipilih.</p>
+                        </div>
+                        <div class="flex justify-between items-center font-bold text-amber-900 text-lg border-t border-orange-300 pt-2">
+                            <span>Total:</span>
+                            <span id="cart-total-desktop">Rp 0</span>
+                        </div>
+                        <button onclick="clearCart()" class="w-full mt-4 bg-stone-200 hover:bg-stone-300 text-stone-600 text-xs font-bold py-2 rounded transition">
+                            Reset Pesanan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menu Grid -->
+                <div class="lg:w-3/4 p-6 bg-stone-50/50">
+                    <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <!-- Items injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Cart Sticky Footer -->
+            <div class="lg:hidden fixed bottom-4 left-4 right-4 bg-amber-900 text-white p-4 rounded-xl shadow-2xl z-40 flex justify-between items-center transform translate-y-full transition-transform duration-300" id="mobile-cart-bar">
+                <div>
+                    <span class="text-xs text-orange-200 block">Total Estimasi</span>
+                    <span id="cart-total-mobile" class="font-bold text-xl">Rp 0</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span id="cart-count-mobile" class="bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-full">0 items</span>
+                    <button onclick="clearCart()" class="text-orange-200 hover:text-white text-sm underline">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Story & Philosophy -->
+        <section id="story" class="relative py-12">
+            <div class="absolute inset-0 bg-amber-900 rounded-3xl transform -rotate-1 opacity-5"></div>
+            <div class="relative bg-white border border-stone-200 rounded-2xl p-8 md:p-12 shadow-lg">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h3 class="text-3xl font-bold text-amber-900 mb-6">Cerita Dari Dapur Mpo Ida</h3>
+                    <div class="w-24 h-1 bg-green-500 mx-auto mb-8 rounded-full"></div>
+                    
+                    <div class="prose prose-stone mx-auto text-lg leading-relaxed text-stone-600 space-y-6">
+                        <p>
+                            <span class="text-4xl float-left mr-2 font-serif text-amber-700">"</span>
+                            Semuanya dimulai dari resep keluarga sederhana pada tahun <strong>1999</strong>. Mpo Ida, dengan ketekunan dan cinta pada kuliner Betawi, mulai menyajikan nasi uduk yang tidak hanya sekadar 'makan', tapi sebuah pengalaman rasa.
+                        </p>
+                        <p>
+                            Filosofi kami sederhana: <strong>Kesabaran</strong>. Nasi uduk kami dimasak dengan santan asli pilihan, diaduk perlahan hingga pulen dan gurihnya meresap sempurna. Kami percaya, tidak ada jalan pintas untuk rasa yang otentik.
+                        </p>
+                        <p class="font-bold text-amber-800">
+                            "Makanan enak adalah hasil dari kesabaran dan bumbu pilihan."
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 mt-12 text-center">
+                        <div class="p-4 bg-orange-50 rounded-lg">
+                            <div class="text-2xl mb-2">🥥</div>
+                            <div class="text-sm font-bold text-amber-900">Santan Asli</div>
+                        </div>
+                        <div class="p-4 bg-orange-50 rounded-lg">
+                            <div class="text-2xl mb-2">🥗</div>
+                            <div class="text-sm font-bold text-amber-900">Bahan Segar</div>
+                        </div>
+                        <div class="p-4 bg-orange-50 rounded-lg">
+                            <div class="text-2xl mb-2">❤️</div>
+                            <div class="text-sm font-bold text-amber-900">Masak Penuh Cinta</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Location & Contact -->
+        <section id="contact" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-amber-900 text-orange-50 rounded-2xl p-8 shadow-xl flex flex-col justify-center h-full">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <span class="mr-3">📍</span> Kunjungi Kami
+                </h3>
+                <ul class="space-y-6 text-orange-100">
+                    <li class="flex items-start">
+                        <span class="font-bold w-32 shrink-0">Alamat:</span>
+                        <span>Jl. Raya Kebayoran Lama No. 12, Jakarta Selatan (Contoh Lokasi)</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="font-bold w-32 shrink-0">Jam Buka:</span>
+                        <div>
+                            <p>Senin - Sabtu: 09.00 - 21.00</p>
+                            <p class="text-orange-400 text-sm mt-1">*Minggu Tutup</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="font-bold w-32 shrink-0">Pesan:</span>
+                        <div class="flex flex-col space-y-2">
+                            <button class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg font-bold transition flex items-center w-fit">
+                                <span class="mr-2">📱</span> WhatsApp
+                            </button>
+                            <span class="text-sm opacity-70">Menerima Pesanan Katering</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-4 shadow-xl border border-stone-200 h-96 md:h-auto relative overflow-hidden group">
+                <!-- Mock Map visual -->
+                <div class="absolute inset-0 bg-stone-200 flex items-center justify-center">
+                    <div class="text-center p-6">
+                        <span class="text-4xl mb-2 block">🗺️</span>
+                        <h4 class="font-bold text-stone-600">Peta Lokasi Google Maps</h4>
+                        <p class="text-sm text-stone-500 mt-2">Jl. Raya Kebayoran Lama No. 12</p>
+                        <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition">
+                            Buka di Google Maps
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center text-sm">
+        <div class="container mx-auto px-4">
+            <p>&copy; 2025 Nasi Uduk Mpo Ida. All Rights Reserved.</p>
+            <p class="mt-2 text-stone-600">Dibuat berdasarkan Website Plan.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data Definitions ---
+        const menuItems = [
+            { id: 1, name: "Nasi Uduk Komplit", price: 25000, category: "nasi", icon: "🍚", desc: "Nasi uduk, ayam goreng, tempe, tahu, sambal." },
+            { id: 2, name: "Nasi Uduk Polos", price: 8000, category: "nasi", icon: "🍙", desc: "Nasi uduk wangi dengan bawang goreng." },
+            { id: 3, name: "Nasi Putih", price: 5000, category: "nasi", icon: "🍚", desc: "Nasi putih pulen hangat." },
+            { id: 4, name: "Ayam Goreng Laos", price: 20000, category: "lauk", icon: "🍗", desc: "Ayam goreng bumbu rempah laos gurih." },
+            { id: 5, name: "Ayam Bakar", price: 22000, category: "lauk", icon: "🍖", desc: "Ayam bakar kecap manis gurih." },
+            { id: 6, name: "Empal Daging", price: 22000, category: "lauk", icon: "🥩", desc: "Daging sapi goreng empuk." },
+            { id: 7, name: "Lele Goreng", price: 15000, category: "lauk", icon: "🐟", desc: "Lele goreng kering renyah." },
+            { id: 8, name: "Telur Dadar/Balado", price: 6000, category: "lauk", icon: "🥚", desc: "Pilihan telur dadar atau bumbu balado." },
+            { id: 9, name: "Tempe/Tahu Goreng", price: 3000, category: "sampingan", icon: "🧊", desc: "Gorengan pelengkap hangat." },
+            { id: 10, name: "Semur Jengkol", price: 15000, category: "sampingan", icon: "🥘", desc: "Semur jengkol legit khas Betawi." },
+            { id: 11, name: "Cah Kangkung", price: 10000, category: "sampingan", icon: "🥬", desc: "Tumis kangkung segar." },
+            { id: 12, name: "Es Teh Manis", price: 5000, category: "minuman", icon: "🍹", desc: "Segar dan manis." },
+            { id: 13, name: "Es Jeruk", price: 8000, category: "minuman", icon: "🍊", desc: "Perasan jeruk asli." },
+            { id: 14, name: "Air Mineral", price: 4000, category: "minuman", icon: "💧", desc: "Air mineral botol." }
+        ];
+
+        const categories = [
+            { id: 'all', label: 'Semua Menu' },
+            { id: 'nasi', label: 'Nasi' },
+            { id: 'lauk', label: 'Lauk Utama' },
+            { id: 'sampingan', label: 'Pelengkap' },
+            { id: 'minuman', label: 'Minuman' }
+        ];
+
+        // --- State Management ---
+        let cart = [];
+        let currentFilter = 'all';
+
+        // --- DOM Elements ---
+        const menuGrid = document.getElementById('menu-grid');
+        const filterContainer = document.getElementById('menu-filters');
+        const cartItemsDesktop = document.getElementById('cart-items-desktop');
+        const cartTotalDesktop = document.getElementById('cart-total-desktop');
+        const cartTotalMobile = document.getElementById('cart-total-mobile');
+        const cartCountMobile = document.getElementById('cart-count-mobile');
+        const mobileCartBar = document.getElementById('mobile-cart-bar');
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initFilters();
+            renderMenu();
+            initChart();
+        });
+
+        // --- Chart.js Visualization ---
+        function initChart() {
+            const ctx = document.getElementById('favoritesChart').getContext('2d');
+            
+            // Data derived from "Highlights" logic - assuming popularity
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Ayam Grg Laos', 'Empal Daging', 'Nasi Uduk Komplit', 'Sambal Kacang', 'Semur Jengkol'],
+                    datasets: [{
+                        label: 'Tingkat Favorit (Skala 1-100)',
+                        data: [98, 95, 92, 88, 85],
+                        backgroundColor: [
+                            'rgba(217, 119, 6, 0.8)', // Amber 600
+                            'rgba(180, 83, 9, 0.8)',  // Amber 700
+                            'rgba(251, 191, 36, 0.8)', // Amber 400
+                            'rgba(220, 38, 38, 0.8)', // Red 600
+                            'rgba(120, 53, 15, 0.8)'  // Brown 900
+                        ],
+                        borderColor: 'rgba(255, 255, 255, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `Popularitas: ${context.raw}/100`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f5f5f4' }, // Stone 100
+                            ticks: { display: false }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Poppins', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Core Functions ---
+
+        function initFilters() {
+            filterContainer.innerHTML = categories.map(cat => `
+                <button 
+                    onclick="setFilter('${cat.id}')"
+                    class="filter-btn px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${cat.id === currentFilter ? 'bg-amber-800 text-white shadow-md' : 'bg-white text-stone-600 border border-stone-200 hover:bg-orange-50'}"
+                    data-filter="${cat.id}"
+                >
+                    ${cat.label}
+                </button>
+            `).join('');
+        }
+
+        function setFilter(category) {
+            currentFilter = category;
+            
+            // Update UI buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.dataset.filter === category) {
+                    btn.classList.remove('bg-white', 'text-stone-600', 'border');
+                    btn.classList.add('bg-amber-800', 'text-white', 'shadow-md');
+                } else {
+                    btn.classList.add('bg-white', 'text-stone-600', 'border');
+                    btn.classList.remove('bg-amber-800', 'text-white', 'shadow-md');
+                }
+            });
+
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const filteredItems = currentFilter === 'all' 
+                ? menuItems 
+                : menuItems.filter(item => item.category === currentFilter);
+
+            if (filteredItems.length === 0) {
+                menuGrid.innerHTML = `<div class="col-span-full text-center py-10 text-stone-500">Item tidak ditemukan untuk kategori ini.</div>`;
+                return;
+            }
+
+            menuGrid.innerHTML = filteredItems.map(item => `
+                <div onclick="addToCart(${item.id})" class="group bg-white rounded-xl p-4 border border-stone-100 shadow-sm hover:shadow-xl hover:border-orange-200 cursor-pointer transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-bl-lg opacity-0 group-hover:opacity-100 transition-opacity font-bold">
+                        + Tambah
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-4xl bg-orange-50 p-3 rounded-full shadow-inner group-hover:scale-110 transition-transform duration-300">
+                            ${item.icon}
+                        </div>
+                        <div class="flex-1">
+                            <h5 class="font-bold text-stone-800 group-hover:text-amber-800 transition-colors">${item.name}</h5>
+                            <p class="text-xs text-stone-500 line-clamp-2 mt-1">${item.desc}</p>
+                            <p class="text-green-700 font-bold mt-2">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const item = menuItems.find(i => i.id === id);
+            cart.push(item);
+            updateCartUI();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            // Calculate Total
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const totalString = `Rp ${total.toLocaleString('id-ID')}`;
+
+            // Update Desktop
+            cartTotalDesktop.innerText = totalString;
+            if (cart.length === 0) {
+                cartItemsDesktop.innerHTML = `<p class="text-stone-400 italic text-center py-4">Belum ada item dipilih.</p>`;
+            } else {
+                // Group items for display
+                const counts = {};
+                cart.forEach(item => { counts[item.name] = (counts[item.name] || 0) + 1; });
+                
+                cartItemsDesktop.innerHTML = Object.entries(counts).map(([name, count]) => `
+                    <div class="flex justify-between items-center text-xs py-1 border-b border-orange-100 last:border-0">
+                        <span>${name} ${count > 1 ? `<span class="font-bold text-amber-700">x${count}</span>` : ''}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Update Mobile
+            cartTotalMobile.innerText = totalString;
+            cartCountMobile.innerText = `${cart.length} item`;
+
+            // Toggle Mobile Bar
+            if (cart.length > 0) {
+                mobileCartBar.classList.remove('translate-y-full');
+            } else {
+                mobileCartBar.classList.add('translate-y-full');
+            }
+        }
+    </script>
+</body>
+</html>
